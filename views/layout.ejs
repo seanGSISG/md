@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'MarkdownBin' %> - Secure Markdown Pastebin</title>
+  <meta name="description" content="A secure, self-hostable Markdown pastebin with password-protected editing">
+
+  <!-- Pico.css Framework -->
+  <link rel="stylesheet" href="/css/pico.min.css">
+
+  <!-- Highlight.js Theme -->
+  <link rel="stylesheet" href="/highlight-themes/github-dark.css">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <h1>
+        <a href="/" style="text-decoration: none; color: inherit;">
+          📝 MarkdownBin
+        </a>
+      </h1>
+      <p>Secure, self-hostable Markdown pastebin</p>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Flash Messages -->
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="error-message" role="alert">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="success-message" role="alert">
+        <%= success %>
+      </div>
+    <% } %>
+
+    <% if (typeof info !== 'undefined' && info) { %>
+      <div class="info-message" role="alert">
+        <%= info %>
+      </div>
+    <% } %>
+
+    <!-- Page Content -->
+    <%- body %>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>
+        MarkdownBin - Open Source Pastebin |
+        <a href="https://github.com/yourusername/markdownbin" target="_blank" rel="noopener">GitHub</a> |
+        Powered by Node.js, Express, and SQLite
+      </p>
+    </div>
+  </footer>
+
+  <!-- Vendor Scripts -->
+  <script src="/js/vendor/marked.min.js"></script>
+  <script src="/js/vendor/highlight.min.js"></script>
+  <script src="/js/vendor/purify.min.js"></script>
+
+  <!-- Application Script -->
+  <script src="/js/app.js"></script>
+</body>
+</html>

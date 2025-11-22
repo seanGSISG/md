@@ -71,27 +71,38 @@ A secure, self-hostable Markdown pastebin with password-protected editing capabi
    npm run docker:logs
    ```
 
-## Project Status
+## Usage
 
-This project is currently in the **planning and research phase**.
+### Creating a Paste
 
-**Completed:**
-- Comprehensive project plan (see [PROJECT_PLAN.md](PROJECT_PLAN.md))
-- Resource documentation (see [RESOURCES.md](RESOURCES.md))
-- Project structure design
-- Technology stack selection
+1. Visit the home page
+2. Enter your Markdown content
+3. Optionally add a title
+4. Set a password for editing/deletion
+5. Choose an expiration time
+6. Click "Create Paste"
 
-**Next Steps:**
-- Phase 1: Project setup and foundation
-- Phase 2: Core backend development
-- Phase 3: Frontend development
-- Phase 4: Security implementation
-- Phase 5: Testing and deployment
+### Editing a Paste
 
-For detailed implementation phases, see [PROJECT_PLAN.md](PROJECT_PLAN.md).
+1. View the paste you want to edit
+2. Click the "Edit" button
+3. Enter your password
+4. Modify the content
+5. Save changes
+
+### API Usage
+
+For programmatic access via CLI (curl, scripts), see the comprehensive [API.md](API.md) documentation with examples for:
+- Creating pastes from command line
+- Retrieving raw content
+- Updating and deleting pastes
+- Batch operations
+
+For detailed implementation information, see [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 ## Documentation
 
+- **[API.md](API.md)**: Complete API documentation with curl examples for CLI usage
 - **[PROJECT_PLAN.md](PROJECT_PLAN.md)**: Comprehensive implementation plan with phases, architecture, and technical details
 - **[RESOURCES.md](RESOURCES.md)**: Curated list of GitHub projects, libraries, and learning resources
 
@@ -123,12 +134,27 @@ For detailed implementation phases, see [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 ## Configuration
 
-See `.env.example` for all available configuration options:
+Environment variables can be configured in `.env` file (copy from `.env.example`):
 
+### Core Settings
 - `PORT`: Server port (default: 3000)
-- `DATABASE_PATH`: SQLite database location
+- `NODE_ENV`: Environment mode (`development` or `production`)
+- `DATABASE_PATH`: SQLite database file location (default: `./data/pastes.db`)
+
+### Security Settings
 - `BCRYPT_ROUNDS`: Password hashing complexity (default: 12)
+- `MIN_PASSWORD_LENGTH`: Minimum password length (default: 4)
+
+### Rate Limiting
+- `RATE_LIMIT_WINDOW_MS`: Rate limit time window in milliseconds (default: 600000 = 10 minutes)
+- `RATE_LIMIT_MAX_REQUESTS`: Maximum requests per window (default: 10)
+
+### Content Limits
 - `MAX_PASTE_SIZE_KB`: Maximum paste size in KB (default: 100)
+- `MAX_TITLE_LENGTH`: Maximum title length in characters (default: 200)
+
+### Cleanup
+- `CLEANUP_INTERVAL`: Expired paste cleanup interval in milliseconds (default: 300000 = 5 minutes)
 
 ## Contributing
 

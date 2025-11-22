@@ -1,0 +1,86 @@
+<%
+  // Set page title
+  const title = `Edit: ${paste.title || paste.id}`;
+%>
+
+<div class="paste-form">
+  <h2>Edit Paste</h2>
+
+  <% if (paste.title) { %>
+    <p style="color: var(--muted-color); margin-bottom: 2rem;">
+      Editing: <strong><%= paste.title %></strong>
+    </p>
+  <% } %>
+
+  <form action="/paste/<%= paste.id %>" method="POST">
+    <input type="hidden" name="_method" value="PUT">
+    <input type="hidden" name="password" value="<%= password %>">
+
+    <!-- Title Field (Optional) -->
+    <div>
+      <label for="title">
+        Title (optional)
+        <span class="help-text">Give your paste a descriptive title</span>
+      </label>
+      <input
+        type="text"
+        id="title"
+        name="title"
+        placeholder="My awesome markdown document"
+        maxlength="200"
+        value="<%= paste.title || '' %>"
+      >
+    </div>
+
+    <!-- Content Field (Required) -->
+    <div>
+      <label for="content">
+        Content *
+        <span class="help-text">Edit your Markdown content</span>
+      </label>
+      <textarea
+        id="content"
+        name="content"
+        required
+        data-auto-resize
+      ><%= paste.content %></textarea>
+    </div>
+
+    <!-- Password Verification -->
+    <div>
+      <label for="new-password">
+        New Password (leave blank to keep current)
+        <span class="help-text">Only enter if you want to change the password</span>
+      </label>
+      <input
+        type="password"
+        id="new-password"
+        name="new_password"
+        minlength="4"
+        placeholder="Enter new password (optional)"
+        autocomplete="new-password"
+      >
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+      <button type="submit" class="btn-primary">
+        💾 Save Changes
+      </button>
+      <a href="/paste/<%= paste.id %>" role="button" style="background: var(--secondary-color);">
+        ❌ Cancel
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Information -->
+<div style="margin-top: 2rem; padding: 1rem; background: var(--card-background-color); border-radius: var(--border-radius); border: 1px solid var(--border-color);">
+  <h3>Edit Information</h3>
+  <ul>
+    <li><strong>Save:</strong> Click "Save Changes" to update the paste</li>
+    <li><strong>Password:</strong> Leave the new password field blank to keep your current password</li>
+    <li><strong>Cancel:</strong> Click "Cancel" to return to the paste without saving</li>
+    <li><strong>Tip:</strong> Press Ctrl+Enter to quickly save your changes</li>
+  </ul>
+</div>

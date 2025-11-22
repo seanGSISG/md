@@ -1,0 +1,99 @@
+<%
+  // Set page title
+  const title = `Error ${status || 500}`;
+
+  // Default error messages
+  const defaultMessages = {
+    400: 'Bad Request - The request could not be understood or was missing required parameters.',
+    401: 'Unauthorized - Authentication is required and has failed or has not been provided.',
+    403: 'Forbidden - You do not have permission to access this resource.',
+    404: 'Not Found - The requested paste could not be found. It may have expired or been deleted.',
+    429: 'Too Many Requests - You have exceeded the rate limit. Please try again later.',
+    500: 'Internal Server Error - Something went wrong on our end. Please try again later.',
+  };
+
+  const errorMessage = message || defaultMessages[status] || 'An unexpected error occurred.';
+%>
+
+<div style="text-align: center; padding: 4rem 2rem;">
+  <!-- Error Icon -->
+  <div style="font-size: 5rem; margin-bottom: 1rem;">
+    <% if (status === 404) { %>
+      🔍
+    <% } else if (status === 403 || status === 401) { %>
+      🔒
+    <% } else if (status === 429) { %>
+      ⏱️
+    <% } else { %>
+      ⚠️
+    <% } %>
+  </div>
+
+  <!-- Error Title -->
+  <h1 style="font-size: 3rem; margin-bottom: 1rem;">
+    <%= status || 500 %>
+  </h1>
+
+  <!-- Error Message -->
+  <p style="font-size: 1.2rem; color: var(--muted-color); max-width: 600px; margin: 0 auto 2rem;">
+    <%= errorMessage %>
+  </p>
+
+  <!-- Action Buttons -->
+  <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+    <a href="/" role="button" class="btn-primary">
+      🏠 Go Home
+    </a>
+
+    <% if (status === 404) { %>
+      <a href="/" role="button" style="background: var(--secondary-color);">
+        📝 Create New Paste
+      </a>
+    <% } %>
+
+    <button onclick="window.history.back()" role="button" style="background: var(--secondary-color);">
+      ← Go Back
+    </button>
+  </div>
+</div>
+
+<!-- Common Error Solutions -->
+<div style="margin-top: 3rem; padding: 1.5rem; background: var(--card-background-color); border-radius: var(--border-radius); border: 1px solid var(--border-color);">
+  <h3>Common Solutions</h3>
+
+  <% if (status === 404) { %>
+    <ul>
+      <li>Check if the URL is correct</li>
+      <li>The paste may have expired or been deleted</li>
+      <li>Create a new paste instead</li>
+    </ul>
+  <% } else if (status === 401 || status === 403) { %>
+    <ul>
+      <li>Make sure you're using the correct password</li>
+      <li>Passwords are case-sensitive</li>
+      <li>You need the original password to edit or delete a paste</li>
+    </ul>
+  <% } else if (status === 429) { %>
+    <ul>
+      <li>Wait a few minutes before trying again</li>
+      <li>Rate limits help protect the service from abuse</li>
+      <li>Contact the administrator if you need higher limits</li>
+    </ul>
+  <% } else { %>
+    <ul>
+      <li>Refresh the page and try again</li>
+      <li>Check your internet connection</li>
+      <li>Contact the administrator if the problem persists</li>
+    </ul>
+  <% } %>
+</div>
+
+<!-- Debug Information (Development Only) -->
+<% if (process.env.NODE_ENV === 'development' && stack) { %>
+  <details style="margin-top: 2rem; padding: 1rem; background: var(--code-background-color); border-radius: var(--border-radius);">
+    <summary style="cursor: pointer; font-weight: bold; margin-bottom: 1rem;">
+      🐛 Debug Information (Development Only)
+    </summary>
+    <pre style="overflow-x: auto; font-size: 0.85rem;"><%= stack %></pre>
+  </details>
+<% } %>

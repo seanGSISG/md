@@ -1,0 +1,105 @@
+<%
+  // Set page title
+  const title = 'Create New Paste';
+%>
+
+<div class="paste-form">
+  <h2>Create a New Paste</h2>
+
+  <form action="/paste" method="POST">
+    <!-- Title Field (Optional) -->
+    <div>
+      <label for="title">
+        Title (optional)
+        <span class="help-text">Give your paste a descriptive title</span>
+      </label>
+      <input
+        type="text"
+        id="title"
+        name="title"
+        placeholder="My awesome markdown document"
+        maxlength="200"
+      >
+    </div>
+
+    <!-- Content Field (Required) -->
+    <div>
+      <label for="content">
+        Content *
+        <span class="help-text">Write or paste your Markdown content here</span>
+      </label>
+      <textarea
+        id="content"
+        name="content"
+        required
+        placeholder="# Hello World&#10;&#10;Start writing your markdown here...&#10;&#10;## Features&#10;&#10;- **Bold text**&#10;- *Italic text*&#10;- `Code snippets`&#10;&#10;```javascript&#10;console.log('Syntax highlighting!');&#10;```"
+        data-auto-resize
+      ></textarea>
+    </div>
+
+    <!-- Form Row: Password and Expiration -->
+    <div class="form-row">
+      <!-- Password Field (Required) -->
+      <div>
+        <label for="password">
+          Password *
+          <span class="help-text">Required for editing/deleting</span>
+        </label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+          minlength="4"
+          placeholder="Enter a secure password"
+          autocomplete="new-password"
+        >
+      </div>
+
+      <!-- Expiration Field -->
+      <div>
+        <label for="expiresIn">
+          Expiration
+          <span class="help-text">When should this paste expire?</span>
+        </label>
+        <select id="expiresIn" name="expiresIn">
+          <option value="10m">10 minutes</option>
+          <option value="1h">1 hour</option>
+          <option value="1d" selected>1 day</option>
+          <option value="1w">1 week</option>
+          <option value="never">Never</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div>
+      <button type="submit" class="btn-primary">
+        Create Paste
+      </button>
+      <span class="help-text" style="margin-left: 1rem;">
+        Tip: Press Ctrl+Enter to submit
+      </span>
+    </div>
+  </form>
+</div>
+
+<!-- Information Section -->
+<div style="margin-top: 3rem; padding: 1.5rem; background: var(--card-background-color); border-radius: var(--border-radius); border: 1px solid var(--border-color);">
+  <h3>How to Use</h3>
+  <ul>
+    <li><strong>Create:</strong> Write your Markdown content and set a password</li>
+    <li><strong>Share:</strong> Copy the URL to share your paste</li>
+    <li><strong>Edit:</strong> Use your password to edit or delete the paste</li>
+    <li><strong>Secure:</strong> Passwords are hashed with bcrypt for security</li>
+    <li><strong>Temporary:</strong> Pastes can auto-expire after a set time</li>
+  </ul>
+
+  <h3>Markdown Support</h3>
+  <ul>
+    <li>Headers, lists, links, and images</li>
+    <li>**Bold**, *italic*, and `code` formatting</li>
+    <li>Code blocks with syntax highlighting</li>
+    <li>Tables, blockquotes, and more</li>
+  </ul>
+</div>
