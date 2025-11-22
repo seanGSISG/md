@@ -57,10 +57,8 @@ const server = http.createServer(app);
  */
 function startServer() {
   try {
-    // Initialize database
-    logger.info('Initializing database...');
-    db.initialize();
-    logger.info('Database initialized successfully');
+    // Database is already initialized on import
+    logger.info('Database ready');
 
     // Start expiration cleanup service
     logger.info('Starting expiration cleanup service...');
