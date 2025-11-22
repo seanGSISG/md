@@ -9,7 +9,7 @@ yarn.lock
 .env.production
 
 # Database
-data/
+# Note: data/ directory is tracked (with .gitkeep), but .db files are ignored
 *.db
 *.db-shm
 *.db-wal
