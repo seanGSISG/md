@@ -62,7 +62,7 @@ function startServer() {
 
     // Start expiration cleanup service
     logger.info('Starting expiration cleanup service...');
-    expirationService.start();
+    expirationService.startExpirationCleanup();
     logger.info('Expiration cleanup service started');
 
     // Start HTTP server
@@ -122,7 +122,7 @@ function gracefulShutdown(signal) {
     try {
       // Stop expiration cleanup service
       logger.info('Stopping expiration cleanup service...');
-      expirationService.stop();
+      expirationService.stopExpirationCleanup();
       logger.info('Expiration cleanup service stopped');
 
       // Close database connection
