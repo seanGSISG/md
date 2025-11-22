@@ -17,6 +17,38 @@ const { hashPassword, verifyPassword } = require('./passwordService');
 const { getExpirationTimestamp, isPasteExpired } = require('../utils/timeUtils');
 
 /**
+ * Default maximum paste size in KB if not specified in environment
+ * @constant {number}
+ */
+const DEFAULT_MAX_PASTE_SIZE_KB = 100;
+
+/**
+ * Dummy bcrypt hash used for timing attack prevention
+ * This is a valid bcrypt hash of the string "dummy_password"
+ * Used when a paste doesn't exist to maintain consistent timing
+ * @constant {string}
+ */
+const DUMMY_PASSWORD_HASH = '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5GyYqYqYqYqYq';
+
+/**
+ * Validates that content size doesn't exceed the maximum allowed size.
+ *
+ * @param {string} content - The content to validate
+ * @throws {Error} If content exceeds MAX_PASTE_SIZE_KB
+ */
+function validateContentSize(content) {
+  const maxSizeKB = parseInt(process.env.MAX_PASTE_SIZE_KB, 10) || DEFAULT_MAX_PASTE_SIZE_KB;
+  const contentSizeBytes = Buffer.byteLength(content, 'utf8');
+  const contentSizeKB = contentSizeBytes / 1024;
+
+  if (contentSizeKB > maxSizeKB) {
+    throw new Error(
+      `Content size (${contentSizeKB.toFixed(2)} KB) exceeds maximum allowed size (${maxSizeKB} KB)`
+    );
+  }
+}
+
+/**
  * Creates a new paste with password protection and optional expiration.
  *
  * @async
@@ -56,6 +88,9 @@ async function createPaste(title, content, password, expirationOption) {
     throw new Error('Content cannot be empty or whitespace only');
   }
 
+  // Validate content size
+  validateContentSize(content);
+
   // Validate password
   if (!password || typeof password !== 'string') {
     throw new Error('Password must be a non-empty string');
@@ -81,36 +116,40 @@ async function createPaste(title, content, password, expirationOption) {
     const createdAt = Date.now();
     const expiresAt = getExpirationTimestamp(expirationOption, createdAt);
 
-    // Insert paste into database
-    const stmt = db.prepare(`
-      INSERT INTO pastes (id, title, content, password_hash, created_at, expires_at, view_count, last_viewed_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    // Insert paste into database using a transaction
+    const createTransaction = db.transaction(() => {
+      const stmt = db.prepare(`
+        INSERT INTO pastes (id, title, content, password_hash, created_at, expires_at, view_count, last_viewed_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `);
 
-    const result = stmt.run(
-      id,
-      normalizedTitle,
-      content,
-      passwordHash,
-      createdAt,
-      expiresAt,
-      0,
-      null
-    );
+      const result = stmt.run(
+        id,
+        normalizedTitle,
+        content,
+        passwordHash,
+        createdAt,
+        expiresAt,
+        0,
+        null
+      );
 
-    if (result.changes === 0) {
-      throw new Error('Failed to create paste: No rows inserted');
-    }
+      if (result.changes === 0) {
+        throw new Error('Failed to create paste: No rows inserted');
+      }
 
-    // Return the created paste data (without password hash)
-    return {
-      id,
-      title: normalizedTitle,
-      content,
-      created_at: createdAt,
-      expires_at: expiresAt,
-      view_count: 0
-    };
+      // Return the created paste data (without password hash)
+      return {
+        id,
+        title: normalizedTitle,
+        content,
+        created_at: createdAt,
+        expires_at: expiresAt,
+        view_count: 0
+      };
+    });
+
+    return createTransaction();
   } catch (error) {
     // Re-throw validation errors from dependencies
     if (error.message.includes('Invalid expiration option') ||
@@ -248,6 +287,9 @@ async function updatePaste(id, content, password) {
     throw new Error('Content cannot be empty or whitespace only');
   }
 
+  // Validate content size
+  validateContentSize(content);
+
   // Validate password
   if (!password || typeof password !== 'string' || password.trim().length === 0) {
     throw new Error('Password must be a non-empty string');
@@ -263,7 +305,12 @@ async function updatePaste(id, content, password) {
 
     const paste = stmt.get(id);
 
-    // Check if paste exists
+    // To prevent timing attacks, always verify the password even if paste doesn't exist
+    // Use a dummy hash for non-existent pastes to maintain consistent timing
+    const hashToVerify = paste ? paste.password_hash : DUMMY_PASSWORD_HASH;
+    const isPasswordValid = await verifyPassword(password, hashToVerify);
+
+    // Check if paste exists (after password verification to prevent timing attacks)
     if (!paste) {
       throw new Error('Paste not found');
     }
@@ -280,34 +327,37 @@ async function updatePaste(id, content, password) {
       throw new Error('Paste has expired');
     }
 
-    // Verify password
-    const isPasswordValid = await verifyPassword(password, paste.password_hash);
+    // Verify password was valid
     if (!isPasswordValid) {
       throw new Error('Invalid password');
     }
 
-    // Update the paste content
-    const updateStmt = db.prepare(`
-      UPDATE pastes
-      SET content = ?
-      WHERE id = ?
-    `);
+    // Update the paste content using a transaction
+    const updateTransaction = db.transaction(() => {
+      const updateStmt = db.prepare(`
+        UPDATE pastes
+        SET content = ?
+        WHERE id = ?
+      `);
 
-    const result = updateStmt.run(content, id);
+      const result = updateStmt.run(content, id);
 
-    if (result.changes === 0) {
-      throw new Error('Failed to update paste: No rows affected');
-    }
+      if (result.changes === 0) {
+        throw new Error('Failed to update paste: No rows affected');
+      }
 
-    // Return the updated paste data (without password hash)
-    return {
-      id: paste.id,
-      title: paste.title,
-      content: content,
-      created_at: paste.created_at,
-      expires_at: paste.expires_at,
-      view_count: paste.view_count
-    };
+      // Return the updated paste data (without password hash)
+      return {
+        id: paste.id,
+        title: paste.title,
+        content: content,
+        created_at: paste.created_at,
+        expires_at: paste.expires_at,
+        view_count: paste.view_count
+      };
+    });
+
+    return updateTransaction();
   } catch (error) {
     // Re-throw specific errors as-is
     if (error.message === 'Paste not found' ||
@@ -365,26 +415,34 @@ async function deletePaste(id, password) {
 
     const paste = stmt.get(id);
 
-    // Check if paste exists
+    // To prevent timing attacks, always verify the password even if paste doesn't exist
+    // Use a dummy hash for non-existent pastes to maintain consistent timing
+    const hashToVerify = paste ? paste.password_hash : DUMMY_PASSWORD_HASH;
+    const isPasswordValid = await verifyPassword(password, hashToVerify);
+
+    // Check if paste exists (after password verification to prevent timing attacks)
     if (!paste) {
       throw new Error('Paste not found');
     }
 
-    // Verify password
-    const isPasswordValid = await verifyPassword(password, paste.password_hash);
+    // Verify password was valid
     if (!isPasswordValid) {
       throw new Error('Invalid password');
     }
 
-    // Delete the paste
-    const deleteStmt = db.prepare('DELETE FROM pastes WHERE id = ?');
-    const result = deleteStmt.run(id);
+    // Delete the paste using a transaction
+    const deleteTransaction = db.transaction(() => {
+      const deleteStmt = db.prepare('DELETE FROM pastes WHERE id = ?');
+      const result = deleteStmt.run(id);
 
-    if (result.changes === 0) {
-      throw new Error('Failed to delete paste: No rows affected');
-    }
+      if (result.changes === 0) {
+        throw new Error('Failed to delete paste: No rows affected');
+      }
 
-    return true;
+      return true;
+    });
+
+    return deleteTransaction();
   } catch (error) {
     // Re-throw specific errors as-is
     if (error.message === 'Paste not found' ||
