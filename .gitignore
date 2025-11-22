@@ -45,8 +45,5 @@ coverage/
 dist/
 build/
 
-# Docker
-.dockerignore
-
 # OS
 Thumbs.db
